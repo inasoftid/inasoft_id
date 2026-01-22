@@ -1,0 +1,11 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(php artisan make:controller:*)",
+      "Bash(php artisan migrate:*)",
+      "Bash(php artisan db:seed:*)"
+    ],
+    "deny": [],
+    "ask": []
+  }
+}

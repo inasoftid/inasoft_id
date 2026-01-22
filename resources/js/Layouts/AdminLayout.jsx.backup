@@ -1,0 +1,220 @@
+import { Head, Link, usePage, router } from '@inertiajs/react';
+import { useEffect, useState } from 'react';
+
+export default function AdminLayout({ children, title, subtitle }) {
+    const page = usePage();
+    const { auth = {}, flash = {} } = page.props || {};
+    const [sidebarOpen, setSidebarOpen] = useState(false);
+    const [userMenuOpen, setUserMenuOpen] = useState(false);
+
+    const isActive = (routeName) => {
+        return page.url.includes(routeName);
+    };
+
+    const handleLogout = (e) => {
+        e.preventDefault();
+        router.post('/logout');
+    };
+
+    const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
+
+    const handleSidebarToggle = () => {
+        if (window.innerWidth <= 768) {
+            setSidebarOpen(!sidebarOpen);
+        } else {
+            setSidebarCollapsed(!sidebarCollapsed);
+        }
+    };
+
+    useEffect(() => {
+        const handleClickOutside = (e) => {
+            if (userMenuOpen && !e.target.closest('.user-dropdown')) {
+                setUserMenuOpen(false);
+            }
+            if (window.innerWidth <= 768 && sidebarOpen) {
+                const sidebar = document.querySelector('.admin-sidebar');
+                if (sidebar && !sidebar.contains(e.target) && !e.target.closest('.sidebar-toggle')) {
+                    setSidebarOpen(false);
+                }
+            }
+        };
+
+        document.addEventListener('click', handleClickOutside);
+        return () => document.removeEventListener('click', handleClickOutside);
+    }, [userMenuOpen, sidebarOpen]);
+
+    return (
+        <>
+            <Head>
+                <title>{title} - Admin Dashboard</title>
+                <link href="https://fonts.googleapis.com/css2?family=Segoe+UI:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+                <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+                <link rel="stylesheet" href="/assets/css/admin-modern.css" />
+            </Head>
+
+            <div className={`admin-wrapper ${sidebarOpen ? 'sidebar-open' : ''} ${sidebarCollapsed ? 'sidebar-collapsed' : ''}`}>
+                {/* Sidebar */}
+                <aside className="admin-sidebar">
+                    {/* Logo */}
+                    <div className="sidebar-logo">
+                        <i className="fas fa-shield-alt"></i>
+                        <div className="logo-text">
+                            <h2>Admin</h2>
+                        </div>
+                    </div>
+
+                    {/* Navigation */}
+                    <nav className="sidebar-nav">
+                        <ul>
+                            <div className="nav-section">
+                                <li>
+                                    <Link
+                                        href="/admin"
+                                        className={page.url === '/admin' ? 'active' : ''}
+                                    >
+                                        <i className="fas fa-home"></i>
+                                        <span>Dashboard</span>
+                                    </Link>
+                                </li>
+                            </div>
+
+                            <div className="nav-group">
+                                <p className="nav-group-title">CONTENT</p>
+                                <li>
+                                    <Link
+                                        href="/admin/portfolio"
+                                        className={isActive('/admin/portfolio') ? 'active' : ''}
+                                    >
+                                        <i className="fas fa-briefcase"></i>
+                                        <span>Portfolio</span>
+                                    </Link>
+                                </li>
+                                <li>
+                                    <Link
+                                        href="/admin/blog"
+                                        className={isActive('/admin/blog') ? 'active' : ''}
+                                    >
+                                        <i className="fas fa-newspaper"></i>
+                                        <span>Blog</span>
+                                    </Link>
+                                </li>
+                                <li>
+                                <Link
+                                    href="/admin/service"
+                                    className={isActive('/admin/service') ? 'active' : ''}
+                                >
+                                    <i className="fas fa-cube"></i>
+                                    <span>Services</span>
+                                </Link>
+                            </li>
+                            </div>
+
+                            <div className="nav-group">
+                                <p className="nav-group-title">SYSTEM</p>
+                                <li>
+                                    <a href="/" target="_blank">
+                                        <i className="fas fa-globe"></i>
+                                        <span>Website</span>
+                                    </a>
+                                </li>
+                            </div>
+                        </ul>
+                    </nav>
+                </aside>
+
+                {/* Main Content */}
+                <div className="admin-main-wrapper">
+                    {/* Top Navigation */}
+                    <header className="admin-topbar">
+                        <div className="topbar-left">
+                            <button
+                                className="sidebar-toggle"
+                                onClick={handleSidebarToggle}
+                            >
+                                <i className="fas fa-bars"></i>
+                            </button>
+                            <div className="input-group">
+                                <span className="input-group-icon">
+                                    <i className="fas fa-search"></i>
+                                </span>
+                                <input type="text" className="input-group-input" placeholder="Search..." />
+                            </div>
+                        </div>
+
+                        <div className="topbar-right">
+                            <a href="/" className="topbar-link" target="_blank" title="View Website">
+                                <i className="fas fa-external-link-alt"></i>
+                            </a>
+
+                            {/* User Dropdown */}
+                            <div className={`user-dropdown ${userMenuOpen ? 'active' : ''}`}>
+                                <button
+                                    className="user-toggle"
+                                    onClick={(e) => {
+                                        e.stopPropagation();
+                                        setUserMenuOpen(!userMenuOpen);
+                                    }}
+                                >
+                                    <div className="user-avatar">
+                                        <i className="fas fa-user"></i>
+                                    </div>
+                                    <span className="user-name">{auth?.admin_username || 'Admin'}</span>
+                                </button>
+                                <div className="user-menu">
+                                    <a href="#" className="user-menu-item">
+                                        <i className="fas fa-user-circle"></i> Profile
+                                    </a>
+                                    <a href="#" className="user-menu-item">
+                                        <i className="fas fa-cog"></i> Settings
+                                    </a>
+                                    <div className="user-menu-divider"></div>
+                                    <form onSubmit={handleLogout} className="user-menu-form">
+                                        <button type="submit" className="user-menu-item logout">
+                                            <i className="fas fa-sign-out-alt"></i> Logout
+                                        </button>
+                                    </form>
+                                </div>
+                            </div>
+                        </div>
+                    </header>
+
+                    {/* Page Header */}
+                    <div className="page-header">
+                        <div className="page-header-left">
+                            <h1>{title}</h1>
+                            <p className="page-subtitle">{subtitle}</p>
+                        </div>
+                    </div>
+
+                    {/* Main Content */}
+                    <main className="page-content">
+                        {/* Alerts */}
+                        {flash?.success && (
+                            <div className="row">
+                                <div className="col-md-12">
+                                    <div className="alert alert-success">
+                                        <i className="fas fa-check-circle"></i>
+                                        <span>{flash.success}</span>
+                                    </div>
+                                </div>
+                            </div>
+                        )}
+
+                        {flash?.error && (
+                            <div className="row">
+                                <div className="col-md-12">
+                                    <div className="alert alert-error">
+                                        <i className="fas fa-exclamation-circle"></i>
+                                        <span>{flash.error}</span>
+                                    </div>
+                                </div>
+                            </div>
+                        )}
+
+                        {children}
+                    </main>
+                </div>
+            </div>
+        </>
+    );
+}

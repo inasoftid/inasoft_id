@@ -1,0 +1,39 @@
+/* Swiper Harga Section Custom Styles */
+html, body {
+    width: 100vw;
+    max-width: 100vw;
+    overflow-x: hidden !important;
+}
+.container {
+    width: 100vw;
+    max-width: 100vw;
+    overflow-x: hidden !important;
+}
+#harga {
+    width: 100vw;
+    max-width: 100vw;
+    overflow-x: hidden !important;
+}
+#harga .swiper {
+    width: 100vw !important;
+    max-width: 100vw !important;
+    overflow: visible;
+}
+#harga .swiper-wrapper {
+    box-sizing: border-box;
+}
+#harga .swiper-slide {
+    display: flex;
+    justify-content: center;
+    align-items: stretch;
+    width: auto;
+}
+#harga .swiper-slide > div {
+    width: 100%;
+    max-width: 350px;
+}
+@media (max-width: 640px) {
+    #harga .swiper-slide > div {
+        max-width: 95vw;
+    }
+}
